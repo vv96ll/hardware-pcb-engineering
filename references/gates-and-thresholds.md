@@ -4,7 +4,8 @@
 - **Decoupling Capacitor Proximity**: `<= 2.54 mm` (`100 mil`) strict / `<= 4.0 mm` baseline from cap power pad to parent IC power pin.
 - **Reverse-Polarity Decoupling Cap Guard (`GROUND PAD FACES PIN`)**: Flag if the cap's `GND` pad is measurably closer (`> 0.15 mm`) to the IC power pin than its power pad.
 - **Local 2-Pin Passives**: Series resistors, pull-up/down resistors, LED current-limiting resistors, and local inductors/ferrites `<= 10.0 mm` to their parent non-passive pin.
-- **2-Pin Crystal / Flying-Cap Symmetry**: Both pads symmetric relative to parent IC pins; zero unrelated tracks inside crystal/inductor keepouts.
+- **2-Pin Crystal / Flying-Cap Symmetry**: Both pads symmetric relative to parent IC pins (`<= 4.0 mm` strict / `<= 6.0 mm` baseline via `--crystal-mm`); zero unrelated tracks inside crystal/inductor keepouts.
+- **Zero-Net Scientific-Honesty Guard**: If pads are parsed with zero nets, `check_placement.py` returns `status: "unavailable"`, `passed: false`, and exit `2` rather than a false-positive pass.
 - **Legal GND Via Reachability**: Decoupling/TVS GND pads must have a legal through-via site `<= 1.2 mm` (strict) / `<= 3.0 mm` (EMC `DC-003`/`ES-002`).
 - **Euclidean MST Bounds**: Alert on any 2–4 pin non-plane net with MST `> 45.0 mm` before routing starts.
 - **Ratsnest Congestion Grid**: Rasterize MST edges onto `5.0 × 5.0 mm` cells to flag L1/L2 bottleneck cells before routing.
@@ -70,11 +71,23 @@ Adopted from `Keitark/pcba-design-skills` & `Kemerd/claude-hardware-in-the-loop`
   - `cpl` or `browser-placement` (JLCPCB web preview tweaks!) -> blocks `manufacturing_release`, `assembly_placement`, `order`
 - **Anti-Goodhart & Blind-Skeptic Review**:
   - Never waive, downgrade severity, or delete checks (`OVERRIDE` keyword required for any explicit exception; report *"liberties taken"*).
-  - **SI / Structural Anti-Goodhart Gate (`check_si_structure.py`)**:
+  - **SI, 2-Layer Ground & Geometry Gate (`check_si_structure.py`)**:
+    - Auto-detects `2`-layer vs `4+`-layer stackups and matches `_DP`/`_DM`, `_DP`/`_DN`, and `_P`/`_N` differential pairs (`<= 5.0 mm` skew, `<= 4.0 mm` p90 separation — catches pairs split around cutouts).
+    - **2-Layer Return-Path Integrity**: Flags critical `L1` signals (`USB*`, `OSC*`, `CLK*`, `ADC*`, `PZT_*`) crossing non-`GND` `L2` slot traces (`l2_gnd_slot_crossings`), and advises on `L2` non-`GND` nets `> 15.0 mm`.
+    - **Crystal Body Keepout**: Flags unrelated non-`GND` copper crossing under crystal bodies on `L1`/`L2`.
+    - **45° Geometry Discipline**: Enforces `0` `<1 mil` micro-segments, `0` non-45°/90° oblique segments `> 0.5 mm`, `0` `<89°` acute bends, and `0` `<15 mil` stair-step 90° corners on signal/power nets.
     - Never split an unbroken L1 diff-pair trace into a `< 2.0 mm` L2 hop solely to match mate via counts (use Scheme B + explicit `OVERRIDE` when only one trace needs a crossing).
     - Multi-pad same-net connector breakouts (e.g. Type-C `A6/B6`, `A7/B7`) must join `<= 1.5–2.0 mm` at pad roots (no `3+ mm` Y-stubs), and `VBUS` must not wrap outside mechanical shell shield pins.
     - High-speed `L2` traces (`USB*`, `FSMC*`, `CLK*`) must NOT cross `L16` split-plane boundaries (`0` crossings).
     - Keep via center-to-center spacing `>= 0.90 mm` (`0.60 mm` pad) to prevent inner-plane anti-pad merging into `GND` slots/walls.
     - Parallel buses (`FSMC*`): clear bus corridors of non-critical blockers/DNP test-point long branches (`<= 45 mm` max, `<= 2.0x` detour, `<= 20 mm` skew).
+
+## 7. Polarity, Silkscreen, Craftsmanship & Schematic Gate (`check_craftsmanship.py`)
+See [schematic-and-aesthetic-craftsmanship.md](./schematic-and-aesthetic-craftsmanship.md) for full methodology:
+- **2-Pin LED Polarity**: Cross-checks schematic symbol `A`/`K` and footprint cues; fails if `A` connects to `GND` or `K` connects directly to a power rail.
+- **Silkscreen**: `0°`/`90°` world orientation only (`0` `180°`/`270°` upside-down designators), `<= 35 mil` max (`24–30 mil` target), `0` designator overlaps, `0` hidden `U*`/`J*` designators.
+- **2-Layer Copper Balance**: Both `L1` and `L2` must have `GND` pours (unless `--allow-single-side-pour`).
+- **Layout Aesthetics**: Flags primary edge connectors slightly off-center (`0.5–5.0 mm`), indexed array alignment jitter (`> 0.15 mm`), and mixed indicator LED packages.
+- **Schematic Readability**: Flags wire-free sheets (`< 25%` multi-component wired nets or `0` power/GND symbols) and net-label/designator overlaps.
   - Run a critical-net regression diff after every reroute.
   - Run a fresh blind-skeptic review pass seeing only raw artifacts, rendered Gerber PNGs, audit JSONs, and spec.

@@ -27,8 +27,13 @@ Run these quick checks after any edit to `hardware-pcb-engineering` to verify fr
    python "<skill-dir>/scripts/check_stubs_layer_net.py" --pcb "<board-dir>/pcb/<board>-PCB.epcb2" --gerber "<board-dir>/fab/<board>-Gerber.zip" --report-only
    ```
    Verify exit `0` (`--report-only`) and JSON parses cleanly with `dangling_stubs` and `dead_vias` lists.
-6. **SI & Structural Anti-Goodhart Gate Smoke Test**:
+6. **SI, 2-Layer Ground & Geometry Gate Smoke Test**:
    ```powershell
    python "<skill-dir>/scripts/check_si_structure.py" --pcb "<board-dir>/pcb/<board>-PCB.epcb2" --gerber "<board-dir>/fab/<board>-Gerber.zip" --report-only
    ```
-   Verify exit `0` (`--report-only`) and JSON parses cleanly with all 5 structural counts.
+   Verify exit `0` (`--report-only`), `detected_layers` populated (`2` or `4`), and JSON parses cleanly with all structural and 45° geometry counts.
+7. **Craftsmanship, Polarity & Schematic Readability Smoke Test**:
+   ```powershell
+   python "<skill-dir>/scripts/check_craftsmanship.py" --pcb "<board-dir>/pcb/<board>-PCB.epcb2" --sch-dir "<board-dir>/sch/<project>" --report-only
+   ```
+   Verify exit `0` (`--report-only`) and JSON parses cleanly with `reversed_leds`, `upside_down_designators`, `designator_overlaps`, `single_side_copper_pour`, and `wire_free_sheets`.

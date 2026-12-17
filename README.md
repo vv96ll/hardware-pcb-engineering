@@ -19,10 +19,12 @@ Agent skill governing end-to-end PCB hardware engineering quality, strict phase 
 | `references/cold-start-and-blocks.md` | Datasheet caching, LCSC/MPN verification, and module reuse rules |
 | `references/autorouter-and-eda-pitfalls.md` | Transactional EDA safety, Specctra/Freerouting guardrails, and stop-loss rules |
 | `references/gates-and-thresholds.md` | Numeric DRC/EMC/SI/DFM thresholds and cross-stage invalidation matrix |
+| `references/schematic-and-aesthetic-craftsmanship.md` | Schematic readability, polarity, 2-layer ground, silkscreen, and 6-view visual QA standards |
 | `scripts/pcbcalc.py` | Deterministic electrical & PCB geometry calculator |
-| `scripts/check_placement.py` | Zero-sample placement, proximity, congestion, and escape gate |
+| `scripts/check_placement.py` | Zero-sample placement, proximity, crystal distance, congestion, and escape gate |
 | `scripts/check_stubs_layer_net.py` | Layer+net dangling stub and dead-via detector |
-| `scripts/check_si_structure.py` | Structural SI & anti-Goodhart gate |
+| `scripts/check_si_structure.py` | Structural SI, 2-layer return-path, crystal keepout, and 45° geometry gate |
+| `scripts/check_craftsmanship.py` | LED polarity, silkscreen, dual-side pour, layout alignment, and schematic readability gate |
 | `scripts/audit_cpl_geometry.py` | CPL origin/rotation vs Gerber pad geometry audit |
 | `evals/smoke_check.md` | Self-validation checklist and script smoke tests |
 
