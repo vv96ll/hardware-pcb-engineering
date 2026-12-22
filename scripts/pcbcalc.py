@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Deterministic PCB electrical & impedance calculator (pure Python stdlib, MIT License).
 
-Eliminates LLM mental math across 11 subcommands, emitting structured JSON.
+Eliminates LLM mental math across 14 subcommands, emitting structured JSON.
 """
 from __future__ import annotations
 
@@ -177,6 +177,50 @@ def cmd_power_budget(args: argparse.Namespace) -> dict:
     }
 
 
+def cmd_displacement_current(args: argparse.Namespace) -> dict:
+    # i_cm = C * dv/dt
+    i_cm_a = (args.cap_pf * 1e-12) * (args.dv_dt_v_per_ns * 1e9)
+    return {
+        "calculator": "cm_displacement_current",
+        "cap_pf": args.cap_pf,
+        "dv_dt_v_per_ns": args.dv_dt_v_per_ns,
+        "i_cm_ma": round(i_cm_a * 1e3, 3),
+        "i_cm_a": round(i_cm_a, 6),
+    }
+
+
+def cmd_gate_decap(args: argparse.Namespace) -> dict:
+    # C_eff >= Q_pulse / deltaV, derated by DC-bias factor
+    c_eff_nf = args.q_pulse_nc / max(args.delta_v, 1e-6)
+    factor = max(args.dc_bias_factor, 0.05)
+    c_nom_nf = c_eff_nf / factor
+    return {
+        "calculator": "gate_driver_decoupling",
+        "q_pulse_nc": args.q_pulse_nc,
+        "delta_v_v": args.delta_v,
+        "dc_bias_factor": args.dc_bias_factor,
+        "min_c_eff_nf": round(c_eff_nf, 2),
+        "min_c_eff_uf": round(c_eff_nf * 1e-3, 4),
+        "recommended_c_nom_uf": round(c_nom_nf * 1e-3, 4),
+    }
+
+
+def cmd_loop_spike(args: argparse.Namespace) -> dict:
+    # V_spike = L_loop * (di / dt), E = 0.5 * L * I^2
+    di_dt = args.di_a / max(args.dt_ns, 1e-6)
+    v_spike = args.l_loop_nh * di_dt
+    energy_uj = 0.5 * (args.l_loop_nh * 1e-9) * (args.di_a ** 2) * 1e6
+    return {
+        "calculator": "commutation_loop_spike",
+        "l_loop_nh": args.l_loop_nh,
+        "di_a": args.di_a,
+        "dt_ns": args.dt_ns,
+        "di_dt_a_per_ns": round(di_dt, 4),
+        "v_spike_v": round(v_spike, 3),
+        "stored_energy_uj": round(energy_uj, 4),
+    }
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -256,6 +300,23 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("power-budget")
     p.add_argument("--rails", type=str, required=True, help='Comma-separated "name:V:I_mA" entries')
     p.set_defaults(fn=cmd_power_budget)
+
+    p = sub.add_parser("displacement-current")
+    p.add_argument("--cap-pf", type=float, required=True)
+    p.add_argument("--dv-dt-v-per-ns", type=float, required=True)
+    p.set_defaults(fn=cmd_displacement_current)
+
+    p = sub.add_parser("gate-decap")
+    p.add_argument("--q-pulse-nc", type=float, required=True)
+    p.add_argument("--delta-v", type=float, default=0.2)
+    p.add_argument("--dc-bias-factor", type=float, default=0.65)
+    p.set_defaults(fn=cmd_gate_decap)
+
+    p = sub.add_parser("loop-spike")
+    p.add_argument("--l-loop-nh", type=float, required=True)
+    p.add_argument("--di-a", type=float, required=True)
+    p.add_argument("--dt-ns", type=float, required=True)
+    p.set_defaults(fn=cmd_loop_spike)
 
     return ap
 

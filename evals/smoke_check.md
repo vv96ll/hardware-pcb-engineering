@@ -15,6 +15,9 @@ Run these quick checks after any edit to `hardware-pcb-engineering` to verify fr
    python "<skill-dir>/scripts/pcbcalc.py" trace-width --current 2.5 --temp-rise 10 --oz 1
    python "<skill-dir>/scripts/pcbcalc.py" buck-inductor --vin 12 --vout 5 --iout 3 --fsw-khz 500
    python "<skill-dir>/scripts/pcbcalc.py" voltage-divider --vin 5 --rtop 10000 --rbot 10000
+   python "<skill-dir>/scripts/pcbcalc.py" displacement-current --cap-pf 10 --dv-dt-v-per-ns 5
+   python "<skill-dir>/scripts/pcbcalc.py" gate-decap --q-pulse-nc 50 --delta-v 0.2 --dc-bias-factor 0.65
+   python "<skill-dir>/scripts/pcbcalc.py" loop-spike --l-loop-nh 5 --di-a 4.7 --dt-ns 5
    ```
    Verify all return exit `0` and valid JSON.
 4. **CPL Geometry Audit Smoke Test**:
@@ -27,11 +30,11 @@ Run these quick checks after any edit to `hardware-pcb-engineering` to verify fr
    python "<skill-dir>/scripts/check_stubs_layer_net.py" --pcb "<board-dir>/pcb/<board>-PCB.epcb2" --gerber "<board-dir>/fab/<board>-Gerber.zip" --report-only
    ```
    Verify exit `0` (`--report-only`) and JSON parses cleanly with `dangling_stubs` and `dead_vias` lists.
-6. **SI, 2-Layer Ground & Geometry Gate Smoke Test**:
+6. **SI, Reference-Fill Coverage, 2-Layer Ground & Geometry Gate Smoke Test**:
    ```powershell
-   python "<skill-dir>/scripts/check_si_structure.py" --pcb "<board-dir>/pcb/<board>-PCB.epcb2" --gerber "<board-dir>/fab/<board>-Gerber.zip" --report-only
+   python "<skill-dir>/scripts/check_si_structure.py" --pcb "<board-dir>/pcb/<board>-PCB.epcb2" --gerber "<board-dir>/fab/<board>-Gerber.zip" [--intent "<board-dir>/design_intent.json"] --report-only
    ```
-   Verify exit `0` (`--report-only`), `detected_layers` populated (`2` or `4`), and JSON parses cleanly with all structural and 45° geometry counts.
+   Verify exit `0` (`--report-only`), `completeness: "partial"`, `intent_source`, `detected_layers` (`2` or `4`), `coverage`, `reference_fill_coverage`, and all structural/45° geometry counts parse cleanly.
 7. **Craftsmanship, Polarity & Schematic Readability Smoke Test**:
    ```powershell
    python "<skill-dir>/scripts/check_craftsmanship.py" --pcb "<board-dir>/pcb/<board>-PCB.epcb2" --sch-dir "<board-dir>/sch/<project>" --report-only

@@ -19,8 +19,10 @@ Agent skill governing end-to-end PCB hardware engineering quality, strict phase 
 | `references/cold-start-and-blocks.md` | Datasheet caching, LCSC/MPN verification, and module reuse rules |
 | `references/autorouter-and-eda-pitfalls.md` | Transactional EDA safety, Specctra/Freerouting guardrails, and stop-loss rules |
 | `references/gates-and-thresholds.md` | Numeric DRC/EMC/SI/DFM thresholds and cross-stage invalidation matrix |
+| `references/power-electronics-and-intent.md` | Explicit design intent, 3-part Electrical Net Table, commutation/insulation rules, and non-hiding exceptions |
 | `references/schematic-and-aesthetic-craftsmanship.md` | Schematic readability, polarity, 2-layer ground, silkscreen, and 6-view visual QA standards |
-| `scripts/pcbcalc.py` | Deterministic electrical & PCB geometry calculator |
+| `scripts/pcbcalc.py` | Deterministic electrical, impedance & power-electronics calculator (14 subcommands) |
+| `NOTICE` | Upstream open-source conceptual attributions (`OpenPE`, `AI-PCB-layout`) |
 | `scripts/check_placement.py` | Zero-sample placement, proximity, crystal distance, congestion, and escape gate |
 | `scripts/check_stubs_layer_net.py` | Layer+net dangling stub and dead-via detector |
 | `scripts/check_si_structure.py` | Structural SI, 2-layer return-path, crystal keepout, and 45° geometry gate |

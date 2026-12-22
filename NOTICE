@@ -1,0 +1,21 @@
+hardware-pcb-engineering
+
+This repository adapts methodology and architectural patterns (no verbatim code
+copied) from the following open-source projects:
+
+1. OpenPE — AI-Native Workbench for Power Electronics Engineers
+   Upstream: https://github.com/Open-Power-Electronics/OpenPE
+   License: Apache License 2.0 (Copyright 2026 The OpenPE Authors)
+   Adapted concepts: explicit design-intent net classification (avoiding silent
+   name-based assumptions), saved reference-fill polygon projection coverage
+   screening, partial completeness / not-verified reporting taxonomy, and
+   non-hiding revision-bound exception records.
+
+2. power-pcb-design (AI-PCB-layout, bundled in OpenPE)
+   Upstream: https://github.com/ChengminLi/AI-PCB-layout
+   License: Creative Commons Attribution 4.0 International (CC-BY-4.0)
+   Authors: Chengmin Li, Xiao Yang
+   Adapted concepts: 3-part Electrical Net Table (nodes, branches/loops, domain
+   pairs), commutation/gate-drive/Kelvin-sensing layout discipline, clearance vs.
+   creepage vs. solid-insulation evidence hygiene, and baseline-lock human
+   review gates.

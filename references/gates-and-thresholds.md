@@ -71,7 +71,11 @@ Adopted from `Keitark/pcba-design-skills` & `Kemerd/claude-hardware-in-the-loop`
   - `cpl` or `browser-placement` (JLCPCB web preview tweaks!) -> blocks `manufacturing_release`, `assembly_placement`, `order`
 - **Anti-Goodhart & Blind-Skeptic Review**:
   - Never waive, downgrade severity, or delete checks (`OVERRIDE` keyword required for any explicit exception; report *"liberties taken"*).
-  - **SI, 2-Layer Ground & Geometry Gate (`check_si_structure.py`)**:
+  - **SI, Reference-Fill Coverage, 2-Layer Ground & Geometry Gate (`check_si_structure.py`)**:
+    - Supports optional `--intent <design_intent.json>` (`fast`/`switching`/`sensitive`/`supply`/`diff_pairs`/`reference_layer`/`reference_net`/`budgets`/`exceptions`), reporting `intent_source: "explicit"` vs `"heuristic_fallback"`.
+    - **Reference-Fill Polygon Projection Coverage**: Projects critical `L1` segment centerlines onto saved `POURED` outer-minus-hole polygons (`>= 85.0%` baseline, configurable via `--ref-cov-min-pct`); if no saved `POURED` polygons exist for the reference layer/net, marks `reference_fill_coverage` as `not_verified` instead of returning a clean pass.
+    - **Separation & Board-Edge Clearance**: Checks same-layer `fast`/`switching` vs `sensitive` edge-to-edge distance (`>= 0.50 mm` baseline) and critical track clearance to `OUTLINE` / cutouts (`>= 0.40 mm` baseline; `not_verified` if outline missing).
+    - **Partial Completeness & Non-Hiding Exceptions**: Always emits `completeness: "partial"`, `pcb_sha256`, and `coverage` (`checked`/`not_verified`/`not_applicable`). Exceptions (`--exceptions` or `intent.exceptions`) require `check`, `target`, and `reason`, auto-expire as `stale_invalidated` when `pcb_sha256` changes, and **never** decrement raw `counts`.
     - Auto-detects `2`-layer vs `4+`-layer stackups and matches `_DP`/`_DM`, `_DP`/`_DN`, and `_P`/`_N` differential pairs (`<= 5.0 mm` skew, `<= 4.0 mm` p90 separation — catches pairs split around cutouts).
     - **2-Layer Return-Path Integrity**: Flags critical `L1` signals (`USB*`, `OSC*`, `CLK*`, `ADC*`, `PZT_*`) crossing non-`GND` `L2` slot traces (`l2_gnd_slot_crossings`), and advises on `L2` non-`GND` nets `> 15.0 mm`.
     - **Crystal Body Keepout**: Flags unrelated non-`GND` copper crossing under crystal bodies on `L1`/`L2`.
