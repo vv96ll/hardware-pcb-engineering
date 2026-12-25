@@ -24,9 +24,9 @@ Govern **engineering quality, strict phase ordering, transactional safety, and s
 ## Phased Workflow (Strict Order — Never Skip Ahead)
 
 ### Phase 0: Cold-Start Constraints, Design Intent & Footprint Intake
-Read [cold-start-and-blocks.md](./references/cold-start-and-blocks.md), [power-electronics-and-intent.md](./references/power-electronics-and-intent.md), and [schematic-and-aesthetic-craftsmanship.md](./references/schematic-and-aesthetic-craftsmanship.md) before schematic freeze or board layout.
+Read [cold-start-and-blocks.md](./references/cold-start-and-blocks.md), [power-electronics-and-intent.md](./references/power-electronics-and-intent.md), [schematic-and-aesthetic-craftsmanship.md](./references/schematic-and-aesthetic-craftsmanship.md), and [bringup-and-dfm-lessons.md](./references/bringup-and-dfm-lessons.md) before schematic freeze or board layout.
 1. **Scored Datasheet Cache & Design Intent**: Cache regulator/USB/crystal/TVS/AFE `PCB Layout Guidelines` in `datasheets/extracted/<MPN>.json` with page citations and `datasheet-backed` vs `heuristic` trust tags. Declare explicit net roles (`fast`, `switching`, `sensitive`, `supply`, `diff_pairs`, reference layer/net) in `design_intent.json` (plus a 3-part Electrical Net Table for power boards; mark missing data `unresolved`).
-2. **LCSC -> MPN -> Pinout Round-Trip & Polarity Check**: Verify every supplier code resolves to the exact ordering suffix, package, and pinout; apply MLCC DC-bias/piezo/C0G derating; verify `POLYGON` mask expansion, segmented QFN paste stencils, 3D STEP availability, and **2-pin LED/diode `A`/`K` polarity** (watch EasyEDA `*-R-RD` vs `*-RD` swaps).
+2. **LCSC -> MPN -> Pinout Round-Trip & Polarity Check**: Verify every supplier code resolves to the exact ordering suffix, package, and pinout; apply MLCC DC-bias/piezo/C0G derating; verify `POLYGON` mask expansion, segmented QFN paste stencils, 3D STEP availability, and **2-pin LED/diode `A`/`K` polarity** (watch EasyEDA `*-R-RD` vs `*-RD` swaps). Audit **power-off IO anti-backfeed / bulk-cap discharge**, **low-ohm shunt RC filtering + hardware I2C/DMA**, and **MCU->FPGA 4-wire JTAG OTA** paths where applicable.
 3. **Readable Schematics**: Draw real wires within functional blocks (never wire-free net-label dumps), include sheet frame/title block/power symbols, and keep zero text-over-pin collisions.
 4. **Reuse Modules by Relative Offset (`blocks/`)**: When revising a board (especially 2-sided -> 1-sided SMT), keep only mechanical anchors + intra-block relative offsets; NEVER stuff relocated passives into random free gaps. Follow the 4-tier maturity ladder (`draft -> topology_ready -> compose_ready -> verified` + `physical_bringup_verified`).
 
@@ -35,7 +35,7 @@ Run `python "<skill-dir>/scripts/pcbcalc.py" <subcommand>` for trace widths, via
 
 ### Phase 1: Placement Gate, Pin-Swap & Routability Probe BEFORE Routing (Blocking)
 **Layout determines 80% of routing quality.** Never route until placement passes:
-1. **Hybrid Critical-First + Pin-Swap + Symmetry**: Anchor mechanicals (`block.fixed`, primary USB-C aligned to board centerline) -> place power/clock/USB/main ICs along signal flow -> **swap MCU/FPGA GPIOs to match physical bus arrival order** -> keep multi-channel AFEs intact & symmetric with local bias caps at physical bias nodes and digital rails outside analog zones (`<= 0.15 mm` array jitter).
+1. **Hybrid Critical-First + Pin-Swap + Symmetry**: Anchor mechanicals (`block.fixed`, primary USB-C aligned to board centerline) -> place power/clock/USB/main ICs along signal flow (leave **rework thermal clearance** between hand-soldered/customer-supplied large ICs and adjacent active oscillators) -> **swap MCU/FPGA GPIOs to match physical bus arrival order** -> keep multi-channel AFEs intact & symmetric with local bias caps at physical bias nodes and digital rails outside analog zones (`<= 0.15 mm` array jitter).
 2. **Run Zero-Sample Placement Gate**:
    ```powershell
    python "<skill-dir>/scripts/check_placement.py" --pcb "<board.epcb2>"
@@ -70,5 +70,5 @@ Read [gates-and-thresholds.md](./references/gates-and-thresholds.md) for all num
   6. **CPL Origin/Rotation Geometry & 3D STEP Gate**: run `python "<skill-dir>/scripts/audit_cpl_geometry.py" --cpl <CPL.csv> --gerber <Gerber.zip>` (`0.10 mm` pad match) + `100%` STEP modelled, `0` intersections.
   7. **6-View Visual QA + Fresh Blind-Skeptic Review**: Render and inspect schematic PDF pages + Top/Bottom/Traces-Only/Silkscreen PNGs via a read-only visual subagent; run a fresh blind-skeptic review pass seeing only raw artifacts + spec; enforce cross-stage invalidation (`BLOCKED` if upstream BOM/CPL/browser-placement changes).
 
-### Phase 4: Post-Bringup Knowledge Snowballing (5 Minutes per Board)
-After physical bring-up passes, capture `verified_parts.json`, `blocks/<module>.json`, and new `gates/` assertions. See [smoke_check.md](./evals/smoke_check.md) for skill self-validation.
+### Phase 4: Bring-Up Verification & Knowledge Snowballing (5 Minutes per Board)
+Follow [bringup-and-dfm-lessons.md](./references/bringup-and-dfm-lessons.md) during hardware bring-up: require a **Positive Liveness Gate** (enumerated active channels, non-zero clock/baud, payload readback — never `error_count == 0` alone), use **volatile SRAM-only internal-`OSC` diagnostic bitstreams** to isolate FPGA faults without touching embFlash, and separate internal-loopback results from physical-fixture acceptance. After bring-up passes, update board profiles, export `verified_parts.json`, archive `blocks/<module>.json`, and add new `gates/` assertions. See [smoke_check.md](./evals/smoke_check.md) for skill self-validation.

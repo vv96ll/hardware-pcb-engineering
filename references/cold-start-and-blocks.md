@@ -50,7 +50,7 @@ Adopted from `zhoushoujianwork/easyeda-agent` (MIT):
 - **Conceptual methodology only (zero code copy)**: `AGPL-3.0` (`FYPA`, `KiBot`, `kicad-mcp-pro`), `HIL-ASA-1.0` (`claude-hardware-in-the-loop`), or repos without a `LICENSE` file (`easyeda-api-skill`, `Seeed-Studio/kicad-mcp-server`, `KiCad-DesignRules`).
 
 ## 6. Post-Bringup Snowballing (5 Minutes per Board)
-Once a board passes physical bring-up, save 3 tiny files:
-1. `verified_parts.json` — proven LCSC/MPN codes + footprint/mask caveats.
+See [bringup-and-dfm-lessons.md](./bringup-and-dfm-lessons.md) for bring-up liveness, FPGA volatile-SRAM isolation, rework thermal, and enclosure co-design lessons. Once a board passes physical bring-up, save 3 tiny files:
+1. `verified_parts.json` — proven parts with fields `{lcsc, mpn, manufacturer, value, footprint, quantity, designators, sourcing, physical_bringup_verified, caveats}`.
 2. `blocks/<module>.json` — intra-module relative coordinates + motif constraints.
 3. `gates/` — new automated assertions for every bug discovered during bring-up.

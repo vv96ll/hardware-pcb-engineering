@@ -21,6 +21,7 @@ Agent skill governing end-to-end PCB hardware engineering quality, strict phase 
 | `references/gates-and-thresholds.md` | Numeric DRC/EMC/SI/DFM thresholds and cross-stage invalidation matrix |
 | `references/power-electronics-and-intent.md` | Explicit design intent, 3-part Electrical Net Table, commutation/insulation rules, and non-hiding exceptions |
 | `references/schematic-and-aesthetic-craftsmanship.md` | Schematic readability, polarity, 2-layer ground, silkscreen, and 6-view visual QA standards |
+| `references/bringup-and-dfm-lessons.md` | Anti-backfeed, shunt filtering, rework thermal keepout, enclosure isolation, and bring-up liveness rules |
 | `scripts/pcbcalc.py` | Deterministic electrical, impedance & power-electronics calculator (14 subcommands) |
 | `NOTICE` | Upstream open-source conceptual attributions (`OpenPE`, `AI-PCB-layout`) |
 | `scripts/check_placement.py` | Zero-sample placement, proximity, crystal distance, congestion, and escape gate |
